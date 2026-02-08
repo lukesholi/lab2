@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Django Login App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="navbar">
+        <h2>Dashboard</h2>
+        <div class="navbar-right">
+            <span>Welcome, <strong>{{ user.username }}</strong>!</span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="dashboard-container">
+        <h1>Welcome to your Dashboard</h1>
+        
+        <div class="user-info">
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>First Name:</strong> {{ user.first_name|default:"N/A" }}</p>
+            <p><strong>Last Name:</strong> {{ user.last_name|default:"N/A" }}</p>
+            <p><strong>User ID:</strong> {{ user.id }}</p>
+        </div>
+        
+        <div style="background: #e7f3ff; border-left: 4px solid #667eea; padding: 20px; border-radius: 5px;">
+            <h3 style="color: #667eea; margin-bottom: 10px;">Hello, {{ user.first_name|default:user.username }}!</h3>
+            <p style="color: #555;">You are successfully logged in. This is your dashboard where you can manage your profile and view your information.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function logout() {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        
+        try {
+            const response = await fetch('/api/logout/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            });
+            
+            if (response.ok) {
+                window.location.href = '/login/';
+            }
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Fallback: redirect to login
+            window.location.href = '/login/';
+        }
+    }
+</script>
+{% endblock %}
